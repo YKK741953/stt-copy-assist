@@ -1,0 +1,17 @@
+[Unit]
+Description=STT Copy Assist Next.js service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ksmhome2025
+WorkingDirectory=/home/ksmhome2025/Projects/stt-copy-assist
+EnvironmentFile=/home/ksmhome2025/Projects/stt-copy-assist/.env.local
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/npm run start
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

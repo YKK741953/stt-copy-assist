@@ -1,35 +1,38 @@
-stt-copy-assist
-====
+# STT Copy Assist
 
-`stt-copy-assist` is a lightweight speech-to-text web app for quick copy-and-paste workflows.
+`stt-copy-assist` is a compact speech-to-text web app for dictation and copy-paste workflows. It is designed for a browser on the local network, a self-hosted STT backend, and a lightweight Next.js middle layer that keeps API credentials out of the browser.
 
-This project is based on [`supershaneski/openai-whisper-api`](https://github.com/supershaneski/openai-whisper-api). The original project provided the recording and transcription foundation this app was built on. This repository significantly modifies that base for a local STT-oriented copy-assist workflow. Credit for the original recording/transcription sample structure belongs to the upstream author.
+This project started from [`supershaneski/openai-whisper-api`](https://github.com/supershaneski/openai-whisper-api). The original sample provided the recording and transcription baseline. This repository changes the app into a local-first STT copy assistant with a different backend contract, a different UI focus, and a different operational target.
 
-## Features
+## What It Does
 
-- browser-based microphone capture
-- server-side proxying to a local or self-hosted STT backend
-- transcript display as copyable blocks
-- full-transcript copy and session clear actions
-- no browser-side transcript persistence
+- records microphone audio in the browser
+- sends audio to a server-side proxy endpoint in this app
+- forwards transcription requests to a local or self-hosted OpenAI-compatible STT backend
+- shows transcript blocks that can be copied individually or all at once
+- keeps transcript data in memory only for the current browser session
 
-## Scope
+## What It Does Not Do
 
-This repository currently focuses on:
+- user accounts or shared history
+- browser-side persistent transcript storage
+- text-to-speech playback
+- cloud-only deployment assumptions
 
-- mobile and desktop browser use
-- local or self-hosted STT backends
-- quick dictation-to-clipboard workflows
+## Runtime Model
 
-This repository does not currently include:
+The intended steady-state setup is:
 
-- TTS playback
-- long-term transcript storage
-- deployment instructions for a private production network
+1. `next build`
+2. `next start` on `127.0.0.1:3005`
+3. `tailscale serve` publishes that local port as HTTPS
+4. browsers access the Tailscale HTTPS URL and use the microphone there
+
+This keeps the Next.js app private on loopback while still giving browsers a secure origin for `getUserMedia()`.
 
 ## Configuration
 
-Create an `.env.local` file with:
+Create `.env.local`:
 
 ```bash
 STT_API_URL=http://127.0.0.1:18121/v1/audio/transcriptions
@@ -38,19 +41,53 @@ STT_API_KEY=
 STT_API_TIMEOUT_MS=60000
 ```
 
-Only `STT_API_URL` is required. `STT_MODEL` defaults to `stt-ja-fast` if omitted.
+`STT_API_URL` is required. `STT_MODEL` defaults to `stt-ja-fast` if omitted.
 
-## Development
+## Local Development
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open `http://localhost:3005`.
+Open `http://127.0.0.1:3005`.
 
-## Notes
+## Production Operation
 
-- Browser microphone capture usually requires `localhost` or HTTPS.
-- This repository is intentionally documented at a high level so private runtime details are not published.
-- The included `LICENSE` preserves the upstream MIT license notice required for derivative work.
+Build once, then run the production server:
+
+```bash
+npm install
+npm run build
+npm run start
+```
+
+The production server binds to `127.0.0.1:3005` by design. That is the expected target for reverse proxies and `tailscale serve`.
+
+### Tailscale Serve Example
+
+```bash
+tailscale serve --bg --https=3005 http://127.0.0.1:3005
+tailscale serve status
+```
+
+After that, open the HTTPS URL shown by `tailscale serve status`, typically a MagicDNS host on port `3005`.
+
+### Health Check
+
+The app exposes:
+
+- `GET /healthz/`
+- `POST /api/`
+
+`/healthz/` is suitable for a simple local liveness check.
+
+### systemd Example
+
+An example service unit is included in [docs/systemd/stt-copy-assist.service](/home/ksmhome2025/Projects/stt-copy-assist/docs/systemd/stt-copy-assist.service). Adjust paths, user, and environment file to match your host.
+
+## Operations Notes
+
+- Browser microphone capture requires a secure origin such as `https://<tailnet-host>:3005/` or `http://localhost`.
+- The app is intentionally documented at a public-safe level. Private hostnames, auth topology, and LAN details are not embedded in this repository.
+- The included `LICENSE` preserves the upstream MIT notice required for derivative work.
