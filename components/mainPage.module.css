@@ -1,0 +1,119 @@
+.container {
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at top left, rgba(255, 191, 105, 0.22), transparent 28%),
+        linear-gradient(180deg, #fff8ef 0%, #f6f2eb 100%);
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.5rem 1rem 1rem;
+}
+
+.title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.subtitle {
+    max-width: 42rem;
+    margin-top: 0.5rem;
+    color: #5f5a52;
+}
+
+.status {
+    flex-shrink: 0;
+    background: rgba(29, 35, 42, 0.92);
+    color: #fff;
+    border-radius: 999px;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.85rem;
+}
+
+.main {
+    position: relative;
+    height: calc(100vh - 250px);
+    overflow-y: auto;
+    padding-bottom: 1rem;
+}
+
+.list {
+    padding: 0 1rem;
+}
+
+.listActions {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.secondaryButton {
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    background: #1e2328;
+    color: #fff;
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.secondaryButton:hover {
+    background: #343a40;
+}
+
+.mainError {
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+    text-align: center;
+}
+
+.error {
+    color: #b42318;
+}
+
+.info {
+    color: #7a7369;
+}
+
+.control {
+    box-shadow: rgba(100, 100, 111, 0.2) 0 7px 29px 0;
+    background-color: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(12px);
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 170px;
+    z-index: 2;
+}
+
+@media only screen and (max-width: 640px) {
+    .header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .title {
+        font-size: 1.5rem;
+    }
+
+    .status {
+        align-self: flex-start;
+    }
+
+    .main {
+        height: calc(100vh - 280px);
+    }
+
+    .listActions {
+        flex-direction: column;
+    }
+}
