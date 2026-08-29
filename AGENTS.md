@@ -1,24 +1,15 @@
-# AGENTS.md
+# STT Copy Assist Guidance
 
-## Daily Report Rule
+## Runtime model
 
-- 作業日誌は必ず `dailyreport/YYYY-MM-DD.md` 形式で作成する。
-- 同じ日に複数回更新する場合も、同じ日付ファイルに追記する。
-- 見出しは原則として以下の構成を使う。
-  - `# YYYY-MM-DD 作業日誌`
-  - `## 概要`
-  - `## 実施内容`
-  - `## 判断・決定`
-  - `## 次アクション`
-- 各セクションは簡潔な箇条書きで記録する。
-- `実施内容` には、確認したファイル、変更した実装、実行した検証を具体的に書く。
-- `判断・決定` には、採用した方針、見送った案、運用上の注意を残す。
-- `次アクション` には、未完了事項や次回着手候補を書く。
-- 今後このリポジトリで作業した際も、この形式を踏襲して適宜 `dailyreport/` に記録を残す。
+- This is a local-first Next.js dictation and copy assistant backed by an OpenAI-compatible STT service.
+- Keep STT credentials in the server-side proxy; never expose them to browser code, committed environment files, or rendered diagnostics.
+- The production app binds to `127.0.0.1:3005` and is published through Tailscale Serve to provide the secure origin required for microphone capture.
+- Transcript blocks are session-memory only. Do not add persistent or shared transcript storage without an explicit design decision.
 
-## Git Rule
+## Development and verification
 
-- このリポジトリで変更を加えたら、区切りの良い単位で内容を確認し、適切なコミットまで行う。
-- コミット前に `git status` と必要な検証結果を確認し、意図しない変更が混ざっていないかを見る。
-- コミットメッセージは、何を変えたかが短く分かる具体的な文面にする。
-- 今後の作業でも、明示的に止められていない限り、適宜コミットまで進める。
+- Use `npm run dev` for local work and `npm run build` before production changes.
+- Verify `GET /healthz/`, the `POST /api/` proxy path, microphone permission behavior over HTTPS, and copy-one/copy-all behavior.
+- Preserve the public-safe documentation boundary: do not commit private hostnames, credentials, LAN topology, recorded audio, or transcripts.
+- Keep the upstream MIT notice intact.
